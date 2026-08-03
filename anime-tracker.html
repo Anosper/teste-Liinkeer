@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koyomi — sua temporada de animes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#EDE7D9;
+    --ink-dim:#B9B2A0;
+    --ink-faint:#7C7666;
+    --bg:#181B22;
+    --bg-raised:#20242D;
+    --paper:#F5F0E6;
+    --paper-dim:#E6DFCF;
+    --stamp:#C8402A;
+    --stamp-dim:#5A2A22;
+    --gold:#C9A54D;
+    --gold-dim:#4A3F26;
+    --sage:#7C9473;
+    --sage-dim:#2C3728;
+    --border:rgba(237,231,217,0.12);
+    --border-strong:rgba(237,231,217,0.22);
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    line-height:1.6;
+  }
+  h1,h2,h3,.mincho{
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    letter-spacing:0.02em;
+  }
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding:2.5rem 1.5rem 5rem;
+  }
+  .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:1.5rem;
+    margin-bottom:2rem;
+    border-bottom:1px solid var(--border);
+    padding-bottom:1.5rem;
+    flex-wrap:wrap;
+  }
+  .top h1{
+    font-size:32px;
+    margin:0 0 0.35rem;
+    color:var(--paper);
+  }
+  .top p{
+    margin:0;
+    color:var(--ink-dim);
+    font-size:14px;
+  }
+  .search-box{
+    display:flex;
+    gap:0;
+    min-width:280px;
+  }
+  .search-box input{
+    flex:1;
+    background:var(--bg-raised);
+    border:1px solid var(--border-strong);
+    border-right:none;
+    color:var(--ink);
+    padding:10px 14px;
+    font-size:14px;
+    font-family:inherit;
+    border-radius:var(--radius) 0 0 var(--radius);
+  }
+  .search-box input:focus{outline:none;border-color:var(--gold);}
+  .search-box button{
+    background:var(--stamp);
+    border:1px solid var(--stamp);
+    color:var(--paper);
+    padding:0 18px;
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+    border-radius:0 var(--radius) var(--radius) 0;
+  }
+  .search-box button:hover{background:#a8331f;}
+
+  .tabs{
+    display:flex;
+    gap:2px;
+    margin-bottom:1.75rem;
+    flex-wrap:wrap;
+  }
+  .tab{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--ink-dim);
+    padding:9px 18px;
+    font-family:'Shippori Mincho', serif;
+    font-size:14px;
+    cursor:pointer;
+    border-radius:var(--radius);
+    position:relative;
+  }
+  .tab:hover{border-color:var(--border-strong);color:var(--ink);}
+  .tab.active{
+    background:var(--paper);
+    color:#181B22;
+    border-color:var(--paper);
+  }
+  .tab .count{
+    display:inline-block;
+    margin-left:6px;
+    background:var(--stamp);
+    color:var(--paper);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:11px;
+    padding:1px 6px;
+    border-radius:10px;
+    vertical-align:middle;
+  }
+
+  .search-results{
+    background:var(--bg-raised);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:1rem;
+    margin-bottom:1.75rem;
+  }
+  .search-results h3{font-size:14px;color:var(--ink-dim);margin:0 0 0.75rem;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:500;}
+  .search-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:8px 0;
+    border-top:1px solid var(--border);
+  }
+  .search-row:first-of-type{border-top:none;}
+  .search-row img{width:36px;height:50px;object-fit:cover;border-radius:4px;flex-shrink:0;}
+  .search-row .title{flex:1;font-size:14px;}
+  .search-row .actions{display:flex;gap:6px;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+    gap:1.1rem;
+  }
+  .card{
+    background:var(--paper);
+    color:#181B22;
+    border-radius:12px;
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .card .poster{
+    width:100%;
+    aspect-ratio:2/3;
+    object-fit:cover;
+    display:block;
+    background:var(--paper-dim);
+  }
+  .card .body{
+    padding:0.7rem 0.8rem 0.85rem;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:0.5rem;
+  }
+  .card .title{
+    font-size:13.5px;
+    font-weight:500;
+    line-height:1.35;
+    min-height:2.7em;
+  }
+  .card .meta{font-size:11.5px;color:#6B6455;}
+  .card .btn-row{display:flex;gap:6px;margin-top:auto;}
+  .card button{
+    flex:1;
+    font-family:inherit;
+    font-size:12px;
+    padding:6px 4px;
+    border-radius:6px;
+    border:1px solid #C9C1AD;
+    background:transparent;
+    color:#3A362C;
+    cursor:pointer;
+  }
+  .card button:hover{background:#E6DFCF;}
+  .card button.on{
+    background:var(--sage);
+    border-color:var(--sage);
+    color:#0E140C;
+  }
+  .card button.on.wish{
+    background:var(--gold);
+    border-color:var(--gold);
+  }
+  .stamp-badge{
+    position:absolute;
+    top:8px;
+    right:8px;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:11px;
+    border:2px solid;
+    transform:rotate(-8deg);
+    background:rgba(245,240,230,0.92);
+  }
+  .stamp-badge.watched{color:var(--stamp);border-color:var(--stamp);}
+  .stamp-badge.wish{color:#8a6d1f;border-color:var(--gold);}
+
+  .alert-card{
+    background:var(--bg-raised);
+    border:1px solid var(--border-strong);
+    border-left:3px solid var(--stamp);
+    border-radius:var(--radius);
+    padding:0.9rem 1rem;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:0.8rem;
+  }
+  .alert-card img{width:44px;height:62px;object-fit:cover;border-radius:5px;flex-shrink:0;}
+  .alert-card .info{flex:1;min-width:0;}
+  .alert-card .info .new-of{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;}
+  .alert-card .info .t{font-size:14.5px;font-weight:500;color:var(--paper);}
+  .alert-card .info .from{font-size:12px;color:var(--ink-faint);margin-top:2px;}
+  .alert-card .actions{display:flex;gap:6px;flex-shrink:0;}
+  .alert-card .actions button{
+    font-family:inherit;font-size:12px;padding:7px 12px;border-radius:6px;
+    border:1px solid var(--border-strong);background:transparent;color:var(--ink);cursor:pointer;
+  }
+  .alert-card .actions button:hover{border-color:var(--gold);color:var(--gold);}
+  .alert-card .actions button.x{color:var(--ink-faint);border:none;padding:7px 8px;}
+
+  .empty{
+    text-align:center;
+    padding:3.5rem 1rem;
+    color:var(--ink-faint);
+  }
+  .empty .mincho{font-size:18px;color:var(--ink-dim);display:block;margin-bottom:0.4rem;}
+  .loading{text-align:center;padding:3rem;color:var(--ink-faint);font-size:14px;}
+  .section-label{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    margin:0 0 0.9rem;
+  }
+
+  .auth-screen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:2rem 1rem;
+  }
+  .auth-box{
+    width:100%;
+    max-width:340px;
+    background:var(--bg-raised);
+    border:1px solid var(--border-strong);
+    border-radius:14px;
+    padding:2rem 1.75rem;
+  }
+  .auth-box h1{font-size:26px;color:var(--paper);margin:0 0 0.25rem;text-align:center;}
+  .auth-box .sub{font-size:13px;color:var(--ink-dim);text-align:center;margin:0 0 1.5rem;}
+  .auth-box label{display:block;font-size:12px;color:var(--ink-dim);margin:0 0 6px;}
+  .auth-box input{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--border-strong);
+    color:var(--ink);
+    padding:10px 12px;
+    font-size:14px;
+    font-family:inherit;
+    border-radius:8px;
+    margin-bottom:1rem;
+  }
+  .auth-box input:focus{outline:none;border-color:var(--gold);}
+  .auth-box button.primary{
+    width:100%;
+    background:var(--stamp);
+    border:1px solid var(--stamp);
+    color:var(--paper);
+    padding:11px;
+    font-family:'Shippori Mincho',serif;
+    font-size:14px;
+    cursor:pointer;
+    border-radius:8px;
+  }
+  .auth-box button.primary:hover{background:#a8331f;}
+  .auth-box button.primary:disabled{opacity:0.5;cursor:default;}
+  .auth-box .switch{
+    text-align:center;
+    margin-top:1rem;
+    font-size:13px;
+    color:var(--ink-faint);
+  }
+  .auth-box .switch a{color:var(--gold);cursor:pointer;text-decoration:none;}
+  .auth-box .msg{
+    font-size:13px;
+    padding:8px 10px;
+    border-radius:6px;
+    margin-bottom:1rem;
+  }
+  .auth-box .msg.error{background:var(--stamp-dim);color:#F0C4BB;}
+  .auth-box .msg.ok{background:var(--sage-dim);color:#CFE0C7;}
+  .account-bar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:12px;
+    color:var(--ink-faint);
+  }
+  .account-bar button{
+    background:transparent;
+    border:1px solid var(--border-strong);
+    color:var(--ink-dim);
+    padding:5px 12px;
+    font-family:inherit;
+    font-size:12px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .account-bar button:hover{color:var(--ink);border-color:var(--gold);}
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-screen" style="display:none;">
+  <div class="auth-box">
+    <h1>暦 koyomi</h1>
+    <p class="sub">entre para sincronizar sua lista em qualquer aparelho</p>
+    <div id="authMsg"></div>
+    <form id="authForm">
+      <label for="authEmail">email</label>
+      <input type="email" id="authEmail" required autocomplete="email">
+      <label for="authPassword">senha</label>
+      <input type="password" id="authPassword" required autocomplete="current-password" minlength="6">
+      <button type="submit" class="primary" id="authSubmit">entrar</button>
+    </form>
+    <div class="switch">
+      <span id="switchText">ainda não tem conta?</span> <a id="switchLink">criar conta</a>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen" class="wrap" style="display:none;">
+  <div class="top">
+    <div>
+      <h1>暦 koyomi</h1>
+      <p>seu calendário pessoal de temporadas de anime</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
+      <div class="account-bar">
+        <span id="userEmail"></span>
+        <button id="logoutBtn">sair</button>
+      </div>
+      <form class="search-box" id="searchForm">
+        <input type="text" id="searchInput" placeholder="Buscar um anime para adicionar…" autocomplete="off">
+        <button type="submit"><i>buscar</i></button>
+      </form>
+    </div>
+  </div>
+
+  <div id="searchResults"></div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="content"><div class="loading">Carregando temporada atual…</div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+/* ====== CONFIGURAÇÃO — cole aqui os dados do seu projeto Supabase ====== */
+const SUPABASE_URL = 'COLE_AQUI_A_SUA_PROJECT_URL';
+const SUPABASE_ANON_KEY = 'COLE_AQUI_A_SUA_ANON_KEY';
+/* ======================================================================= */
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser = null;
+
+const STORAGE_KEYS = { watched: 'watched', wishlist: 'wishlist', dismissed: 'dismissed_alerts' };
+let state = { watched: {}, wishlist: {}, dismissed: {}, season: [], activeTab: 'season', seasonLoaded: false };
+
+function normTitle(t){
+  return (t||'').toLowerCase()
+    .replace(/[:\-–—!?.,'"()]/g,'')
+    .replace(/\b(season|temporada|part|cour|arc|the|final|movie|ova|special)\b/g,'')
+    .replace(/\b\d+(st|nd|rd|th)?\b/g,'')
+    .replace(/\biii?\b|\biv\b|\bvi{0,3}\b/g,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+async function loadStorage(){
+  try{
+    const { data, error } = await sb.from('koyomi_data').select('*').eq('user_id', currentUser.id).maybeSingle();
+    if(error) throw error;
+    if(data){
+      state.watched = data.watched || {};
+      state.wishlist = data.wishlist || {};
+      state.dismissed = data.dismissed_alerts || {};
+    }else{
+      await sb.from('koyomi_data').insert({ user_id: currentUser.id, watched:{}, wishlist:{}, dismissed_alerts:{} });
+      state.watched = {}; state.wishlist = {}; state.dismissed = {};
+    }
+  }catch(e){
+    console.error('load error', e);
+    state.watched = {}; state.wishlist = {}; state.dismissed = {};
+  }
+}
+async function save(name){
+  const column = name === 'dismissed' ? 'dismissed_alerts' : name;
+  try{
+    await sb.from('koyomi_data').update({ [column]: state[name], updated_at: new Date().toISOString() }).eq('user_id', currentUser.id);
+  }catch(e){ console.error('save error', e); }
+}
+
+async function fetchSeason(){
+  let all = [];
+  try{
+    for(let page=1; page<=2; page++){
+      const r = await fetch(`https://api.jikan.moe/v4/seasons/now?page=${page}&sfw=true`);
+      if(!r.ok) break;
+      const d = await r.json();
+      all = all.concat(d.data || []);
+      if(!d.pagination || !d.pagination.has_next_page) break;
+      await new Promise(res=>setTimeout(res, 400));
+    }
+  }catch(e){ console.error(e); }
+  state.season = all;
+  state.seasonLoaded = true;
+}
+
+function animeCardHTML(a, extraBtns){
+  const id = a.mal_id;
+  const img = a.images?.webp?.image_url || a.images?.jpg?.image_url || '';
+  const title = a.title_english || a.title;
+  const isWatched = !!state.watched[id];
+  const isWish = !!state.wishlist[id];
+  const badge = isWatched ? `<div class="stamp-badge watched">visto</div>` : (isWish ? `<div class="stamp-badge wish">quero</div>` : '');
+  return `
+  <div class="card">
+    ${badge}
+    <img class="poster" src="${img}" alt="${escapeHtml(title)}" loading="lazy">
+    <div class="body">
+      <div class="title">${escapeHtml(title)}</div>
+      <div class="meta">${a.type||''}${a.episodes?` · ${a.episodes} eps`:''}</div>
+      <div class="btn-row">
+        <button class="${isWatched?'on':''}" onclick="toggleWatched(${id}, '${escapeAttr(title)}', '${escapeAttr(img)}')">${isWatched?'✓ visto':'já vi'}</button>
+        <button class="${isWish?'on wish':''}" onclick="toggleWishlist(${id}, '${escapeAttr(title)}', '${escapeAttr(img)}')">${isWish?'★ na lista':'quero ver'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s){ return escapeHtml(s).replace(/'/g,"&#39;"); }
+
+async function toggleWatched(id, title, img){
+  if(state.watched[id]){ delete state.watched[id]; }
+  else{ state.watched[id] = {mal_id:id, title, img}; delete state.wishlist[id]; }
+  await save('watched'); await save('wishlist');
+  render();
+}
+async function toggleWishlist(id, title, img){
+  if(state.wishlist[id]){ delete state.wishlist[id]; }
+  else{ state.wishlist[id] = {mal_id:id, title, img}; delete state.watched[id]; }
+  await save('wishlist'); await save('watched');
+  render();
+}
+
+function computeAlerts(){
+  const watchedNorms = Object.values(state.watched).map(w => ({norm: normTitle(w.title), title: w.title}));
+  const alerts = [];
+  for(const a of state.season){
+    const id = a.mal_id;
+    if(state.watched[id] || state.wishlist[id] || state.dismissed[id]) continue;
+    const title = a.title_english || a.title;
+    const norm = normTitle(title);
+    if(!norm) continue;
+    const match = watchedNorms.find(w => w.norm && (w.norm===norm || norm.includes(w.norm) || w.norm.includes(norm)) && w.norm.length>2);
+    if(match){
+      alerts.push({anime:a, from: match.title});
+    }
+  }
+  return alerts;
+}
+
+async function dismissAlert(id){
+  state.dismissed[id] = true;
+  await save('dismissed');
+  render();
+}
+
+function renderTabs(){
+  const alerts = computeAlerts();
+  const tabs = [
+    {key:'season', label:'temporada atual'},
+    {key:'alerts', label:'novidades', count: alerts.length},
+    {key:'wishlist', label:'quero assistir', count: Object.keys(state.wishlist).length},
+    {key:'watched', label:'assistidos', count: Object.keys(state.watched).length},
+  ];
+  document.getElementById('tabs').innerHTML = tabs.map(t => `
+    <button class="tab ${state.activeTab===t.key?'active':''}" onclick="setTab('${t.key}')">
+      ${t.label}${t.count!==undefined ? `<span class="count">${t.count}</span>`:''}
+    </button>`).join('');
+}
+
+function setTab(key){ state.activeTab = key; render(); }
+
+function render(){
+  renderTabs();
+  const content = document.getElementById('content');
+  if(state.activeTab === 'season'){
+    if(!state.seasonLoaded){ content.innerHTML = '<div class="loading">Carregando temporada atual…</div>'; return; }
+    if(state.season.length===0){ content.innerHTML = '<div class="empty"><span class="mincho">não foi possível carregar a temporada</span>tente recarregar a página</div>'; return; }
+    content.innerHTML = `<div class="grid">${state.season.map(a=>animeCardHTML(a)).join('')}</div>`;
+  } else if(state.activeTab === 'alerts'){
+    const alerts = computeAlerts();
+    if(alerts.length===0){
+      content.innerHTML = '<div class="empty"><span class="mincho">nenhuma novidade por enquanto</span>quando um anime que você já assistiu ganhar nova temporada, ele aparece aqui</div>';
+      return;
+    }
+    content.innerHTML = `<div class="section-label">temporadas novas de animes que você já assistiu</div>` + alerts.map(al => {
+      const a = al.anime;
+      const img = a.images?.webp?.image_url || a.images?.jpg?.image_url || '';
+      const title = a.title_english || a.title;
+      return `
+      <div class="alert-card">
+        <img src="${img}" alt="">
+        <div class="info">
+          <div class="new-of">nova temporada</div>
+          <div class="t">${escapeHtml(title)}</div>
+          <div class="from">continuação de "${escapeHtml(al.from)}"</div>
+        </div>
+        <div class="actions">
+          <button onclick="toggleWatched(${a.mal_id}, '${escapeAttr(title)}', '${escapeAttr(img)}'); dismissAlert(${a.mal_id})">já assisti</button>
+          <button onclick="toggleWishlist(${a.mal_id}, '${escapeAttr(title)}', '${escapeAttr(img)}'); dismissAlert(${a.mal_id})">quero assistir</button>
+          <button class="x" title="dispensar" onclick="dismissAlert(${a.mal_id})">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  } else if(state.activeTab === 'wishlist'){
+    const items = Object.values(state.wishlist);
+    if(items.length===0){ content.innerHTML = '<div class="empty"><span class="mincho">sua lista de desejos está vazia</span>adicione animes pela busca ou pela aba de temporada atual</div>'; return; }
+    content.innerHTML = `<div class="grid">${items.map(w=>animeCardHTML({mal_id:w.mal_id, title:w.title, images:{jpg:{image_url:w.img}}})).join('')}</div>`;
+  } else if(state.activeTab === 'watched'){
+    const items = Object.values(state.watched);
+    if(items.length===0){ content.innerHTML = '<div class="empty"><span class="mincho">você ainda não marcou nada como assistido</span>marque animes conforme for assistindo para receber alertas de novas temporadas</div>'; return; }
+    content.innerHTML = `<div class="grid">${items.map(w=>animeCardHTML({mal_id:w.mal_id, title:w.title, images:{jpg:{image_url:w.img}}})).join('')}</div>`;
+  }
+}
+
+document.getElementById('searchForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = document.getElementById('searchInput').value.trim();
+  const box = document.getElementById('searchResults');
+  if(!q){ box.innerHTML=''; return; }
+  box.innerHTML = '<div class="search-results"><h3>Buscando…</h3></div>';
+  try{
+    const r = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&limit=6&sfw=true`);
+    const d = await r.json();
+    const list = d.data || [];
+    if(list.length===0){ box.innerHTML = '<div class="search-results"><h3>Nenhum resultado encontrado</h3></div>'; return; }
+    box.innerHTML = `<div class="search-results"><h3>Resultados para "${escapeHtml(q)}"</h3>` +
+      list.map(a => {
+        const img = a.images?.jpg?.image_url || '';
+        const title = a.title_english || a.title;
+        const isW = !!state.watched[a.mal_id], isL = !!state.wishlist[a.mal_id];
+        return `<div class="search-row">
+          <img src="${img}" alt="">
+          <div class="title">${escapeHtml(title)}</div>
+          <div class="actions">
+            <button class="${isW?'on':''}" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border-strong);background:${isW?'var(--sage)':'transparent'};color:${isW?'#0E140C':'var(--ink)'};font-size:12px;cursor:pointer;" onclick="toggleWatched(${a.mal_id}, '${escapeAttr(title)}', '${escapeAttr(img)}')">já vi</button>
+            <button class="${isL?'on':''}" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border-strong);background:${isL?'var(--gold)':'transparent'};color:${isL?'#0E140C':'var(--ink)'};font-size:12px;cursor:pointer;" onclick="toggleWishlist(${a.mal_id}, '${escapeAttr(title)}', '${escapeAttr(img)}')">quero ver</button>
+          </div>
+        </div>`;
+      }).join('') + '</div>';
+  }catch(err){
+    box.innerHTML = '<div class="search-results"><h3>Erro ao buscar. Tente novamente.</h3></div>';
+  }
+});
+
+/* ====== autenticação ====== */
+let authMode = 'login';
+
+function showAuthMsg(text, type){
+  document.getElementById('authMsg').innerHTML = text ? `<div class="msg ${type}">${escapeHtml(text)}</div>` : '';
+}
+
+document.getElementById('switchLink').addEventListener('click', () => {
+  authMode = authMode === 'login' ? 'signup' : 'login';
+  document.getElementById('authSubmit').textContent = authMode === 'login' ? 'entrar' : 'criar conta';
+  document.getElementById('switchText').textContent = authMode === 'login' ? 'ainda não tem conta?' : 'já tem conta?';
+  document.getElementById('switchLink').textContent = authMode === 'login' ? 'criar conta' : 'entrar';
+  showAuthMsg('', '');
+});
+
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const btn = document.getElementById('authSubmit');
+  btn.disabled = true;
+  showAuthMsg('', '');
+  try{
+    if(authMode === 'login'){
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if(error) throw error;
+      await startApp();
+    }else{
+      const { error } = await sb.auth.signUp({ email, password });
+      if(error) throw error;
+      showAuthMsg('Conta criada. Verifique seu email para confirmar antes de entrar (se a confirmação estiver ativada no seu projeto).', 'ok');
+    }
+  }catch(err){
+    showAuthMsg(err.message || 'Algo deu errado. Tente novamente.', 'error');
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  currentUser = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+});
+
+async function startApp(){
+  const { data: { user } } = await sb.auth.getUser();
+  if(!user) return;
+  currentUser = user;
+  document.getElementById('userEmail').textContent = user.email;
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  await loadStorage();
+  render();
+  await fetchSeason();
+  render();
+}
+
+(async function init(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(session && session.user){
+    await startApp();
+  }else{
+    document.getElementById('authScreen').style.display = 'flex';
+  }
+})();
+</script>
+</body>
+</html>
